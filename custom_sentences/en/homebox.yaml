@@ -1,0 +1,40 @@
+# Copy to <config>/custom_sentences/en/homebox.yaml to use these with the built-in
+# (non-LLM) Assist agent. LLM-based agents get Homebox tools automatically.
+language: en
+intents:
+  HomeboxFindItem:
+    data:
+      - sentences:
+          - "where (is|are) [my|the|our] {item}"
+          - "where did (I|we) put [my|the|our] {item}"
+          - "find [my|the|our] {item}"
+  HomeboxItemCount:
+    data:
+      - sentences:
+          - "how many {item} do (I|we) have [left]"
+          - "how much {item} do (I|we) have [left]"
+  HomeboxUseItem:
+    data:
+      - sentences:
+          - "(I|we) used [a|an|one] {item}"
+          - "(I|we) used {amount} {item}"
+          - "(use|remove|take) {amount} {item}"
+  HomeboxAddItem:
+    data:
+      - sentences:
+          - "(I|we) bought {amount} [more] {item}"
+          - "add {amount} [more] {item} [to the inventory]"
+          - "restock {item} with {amount}"
+  HomeboxLowStock:
+    data:
+      - sentences:
+          - "what (are we|am I) (low|running low) on"
+          - "what do (I|we) need to buy"
+          - "what's running low"
+lists:
+  item:
+    wildcard: true
+  amount:
+    range:
+      from: 1
+      to: 1000

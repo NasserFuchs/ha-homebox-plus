@@ -1,0 +1,150 @@
+{
+  "entity": {
+    "sensor": {
+      "total_items": {
+        "default": "mdi:package-variant-closed"
+      },
+      "total_locations": {
+        "default": "mdi:map-marker-multiple"
+      },
+      "total_tags": {
+        "default": "mdi:tag-multiple"
+      },
+      "items_with_warranty": {
+        "default": "mdi:shield-check"
+      },
+      "tracked_items": {
+        "default": "mdi:counter"
+      },
+      "low_stock": {
+        "default": "mdi:cart-arrow-down"
+      },
+      "maintenance_overdue": {
+        "default": "mdi:wrench-clock"
+      },
+      "maintenance_due_today": {
+        "default": "mdi:wrench"
+      },
+      "maintenance_due_week": {
+        "default": "mdi:calendar-week"
+      },
+      "next_maintenance": {
+        "default": "mdi:calendar-wrench"
+      },
+      "warranties_expiring": {
+        "default": "mdi:shield-alert"
+      },
+      "next_warranty_expiry": {
+        "default": "mdi:shield-refresh"
+      },
+      "linked_warranty": {
+        "default": "mdi:shield-check"
+      },
+      "location_items": {
+        "default": "mdi:map-marker-radius"
+      },
+      "tag_items": {
+        "default": "mdi:tag"
+      },
+      "linked_item": {
+        "default": "mdi:package-variant-closed"
+      }
+    },
+    "binary_sensor": {
+      "any_low_stock": {
+        "default": "mdi:cart-check",
+        "state": {
+          "on": "mdi:cart-arrow-down"
+        }
+      },
+      "low_stock": {
+        "default": "mdi:package-check",
+        "state": {
+          "on": "mdi:package-down"
+        }
+      },
+      "maintenance_overdue": {
+        "default": "mdi:wrench-check",
+        "state": {
+          "on": "mdi:wrench-clock"
+        }
+      }
+    },
+    "number": {
+      "quantity": {
+        "default": "mdi:counter"
+      }
+    },
+    "button": {
+      "use_one": {
+        "default": "mdi:minus-circle"
+      },
+      "add_one": {
+        "default": "mdi:plus-circle"
+      },
+      "restock": {
+        "default": "mdi:cart-plus"
+      }
+    },
+    "todo": {
+      "shopping": {
+        "default": "mdi:cart"
+      },
+      "maintenance": {
+        "default": "mdi:wrench"
+      }
+    },
+    "calendar": {
+      "maintenance": {
+        "default": "mdi:calendar-wrench"
+      },
+      "warranty": {
+        "default": "mdi:calendar-alert"
+      }
+    }
+  },
+  "services": {
+    "search": {
+      "service": "mdi:magnify"
+    },
+    "get_item": {
+      "service": "mdi:package-variant"
+    },
+    "adjust_quantity": {
+      "service": "mdi:plus-minus-variant"
+    },
+    "set_quantity": {
+      "service": "mdi:counter"
+    },
+    "create_item": {
+      "service": "mdi:package-variant-plus"
+    },
+    "move_item": {
+      "service": "mdi:package-variant-closed-check"
+    },
+    "add_maintenance": {
+      "service": "mdi:wrench-clock"
+    },
+    "complete_maintenance": {
+      "service": "mdi:wrench-check"
+    },
+    "delete_maintenance": {
+      "service": "mdi:delete"
+    },
+    "lookup_barcode": {
+      "service": "mdi:barcode-scan"
+    },
+    "link_device": {
+      "service": "mdi:link-variant"
+    },
+    "unlink_device": {
+      "service": "mdi:link-variant-off"
+    },
+    "sync_areas": {
+      "service": "mdi:sync"
+    },
+    "refresh": {
+      "service": "mdi:refresh"
+    }
+  }
+}

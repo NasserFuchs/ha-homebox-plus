@@ -1,0 +1,177 @@
+search:
+  fields:
+    config_entry_id: &id001
+      selector:
+        config_entry:
+          integration: homebox_plus
+    query:
+      example: drill
+      selector:
+        text: {}
+    tag:
+      selector:
+        text: {}
+    location:
+      selector:
+        text: {}
+    limit:
+      default: 25
+      selector:
+        number:
+          min: 1
+          max: 500
+          mode: box
+get_item:
+  fields:
+    config_entry_id: *id001
+    item: &id002
+      required: true
+      example: 000-012
+      selector:
+        text: {}
+adjust_quantity:
+  fields:
+    config_entry_id: *id001
+    item: *id002
+    amount:
+      default: -1
+      selector:
+        number:
+          min: -10000
+          max: 10000
+          step: any
+          mode: box
+set_quantity:
+  fields:
+    config_entry_id: *id001
+    item: *id002
+    quantity:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          step: any
+          mode: box
+create_item:
+  fields:
+    config_entry_id: *id001
+    name:
+      required: true
+      selector:
+        text: {}
+    location:
+      required: true
+      example: Garage
+      selector:
+        text: {}
+    quantity:
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          step: any
+          mode: box
+    description:
+      selector:
+        text:
+          multiline: true
+    tags:
+      selector:
+        text:
+          multiple: true
+move_item:
+  fields:
+    config_entry_id: *id001
+    item: *id002
+    location:
+      required: true
+      selector:
+        text: {}
+add_maintenance:
+  fields:
+    config_entry_id: *id001
+    item: *id002
+    name:
+      required: true
+      example: Replace filter
+      selector:
+        text: {}
+    scheduled_date:
+      selector:
+        date: {}
+    completed_date:
+      selector:
+        date: {}
+    description:
+      selector:
+        text:
+          multiline: true
+    cost:
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          step: any
+          mode: box
+complete_maintenance:
+  fields:
+    config_entry_id: *id001
+    maintenance_id:
+      required: true
+      selector:
+        text: {}
+    completed_date:
+      selector:
+        date: {}
+    cost:
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          step: any
+          mode: box
+delete_maintenance:
+  fields:
+    config_entry_id: *id001
+    maintenance_id:
+      required: true
+      selector:
+        text: {}
+lookup_barcode:
+  fields:
+    config_entry_id: *id001
+    barcode:
+      required: true
+      selector:
+        text: {}
+link_device:
+  fields:
+    config_entry_id: *id001
+    device_id:
+      required: true
+      selector:
+        device: {}
+    item: *id002
+    backlink:
+      default: true
+      selector:
+        boolean: {}
+unlink_device:
+  fields:
+    config_entry_id: *id001
+    device_id:
+      required: true
+      selector:
+        device: {}
+sync_areas:
+  fields:
+    config_entry_id: *id001
+    move_linked_items:
+      default: false
+      selector:
+        boolean: {}
+refresh:
+  fields:
+    config_entry_id: *id001

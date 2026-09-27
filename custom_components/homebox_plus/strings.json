@@ -1,0 +1,291 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Homebox",
+        "description": "Enter the address of your Homebox server and choose how to sign in.",
+        "data": {
+          "url": "URL",
+          "auth_method": "Sign-in method",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "url": "For example http://192.168.1.10:7745",
+          "auth_method": "Username and password are only used once to create a long-lived API key; they are not stored."
+        }
+      },
+      "api_key": {
+        "title": "API key",
+        "description": "Create an API key in Homebox under Profile → API keys and paste it here.",
+        "data": { "api_key": "API key" }
+      },
+      "password": {
+        "title": "Homebox account",
+        "description": "Home Assistant signs in once and creates an API key named \"Home Assistant\". Your password is not stored.",
+        "data": { "username": "Email", "password": "Password" }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate with Homebox",
+        "description": "The credentials for {url} are no longer valid.",
+        "menu_options": {
+          "api_key": "Paste a new API key",
+          "password": "Sign in with email and password"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Homebox",
+        "data": {
+          "url": "URL",
+          "auth_method": "Sign-in method",
+          "verify_ssl": "Verify SSL certificate"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to Homebox. Check the URL.",
+      "invalid_auth": "Invalid credentials.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This Homebox collection is already configured.",
+      "reauth_successful": "Re-authentication was successful.",
+      "reconfigure_successful": "Reconfiguration was successful.",
+      "wrong_account": "These credentials belong to a different Homebox collection."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "settings": "Settings",
+          "link_device": "Link a device to a Homebox item",
+          "unlink_device": "Unlink devices"
+        }
+      },
+      "settings": {
+        "title": "Homebox settings",
+        "data": {
+          "scan_interval": "Update interval",
+          "track_tag": "Stock tracking tag",
+          "min_quantity_field": "Minimum quantity field",
+          "default_min_quantity": "Default minimum quantity",
+          "restock_quantity_field": "Restock quantity field",
+          "warranty_warning_days": "Warranty warning window",
+          "nfc_enabled": "Consume items when a tag is scanned",
+          "nfc_field": "Tag ID field",
+          "nfc_amount": "Amount consumed per scan",
+          "backlink_field": "Backlink field",
+          "location_sensors": "Create a sensor per location",
+          "tag_sensors": "Create a sensor per tag"
+        },
+        "data_description": {
+          "track_tag": "Items with this Homebox tag get quantity controls, low-stock sensors and appear on the shopping list.",
+          "min_quantity_field": "Custom field on the item holding its minimum quantity. The item is low when its quantity drops below this.",
+          "default_min_quantity": "Used when an item has no minimum quantity field.",
+          "restock_quantity_field": "Custom field with the quantity to restock to when you tick an item off the shopping list.",
+          "nfc_field": "Custom text field holding the Home Assistant tag ID. The item ID and asset ID (e.g. 000-012) also match.",
+          "backlink_field": "Custom field that receives a link back to the Home Assistant device when you link a device."
+        }
+      },
+      "link_device": {
+        "title": "Link a device",
+        "description": "Show a Homebox item's details (location, warranty, maintenance) on a Home Assistant device.",
+        "data": {
+          "device_id": "Home Assistant device",
+          "item": "Homebox item",
+          "backlink": "Write a link to the device into the Homebox item"
+        }
+      },
+      "unlink_device": {
+        "title": "Unlink devices",
+        "data": { "devices": "Devices" }
+      }
+    },
+    "error": {
+      "link_failed": "Could not link the device. Check the logs."
+    }
+  },
+  "selector": {
+    "auth_method": {
+      "options": {
+        "api_key": "API key",
+        "password": "Email and password"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_items": { "name": "Items" },
+      "total_locations": { "name": "Locations" },
+      "total_tags": { "name": "Tags" },
+      "total_value": { "name": "Total value" },
+      "items_with_warranty": { "name": "Items with warranty" },
+      "tracked_items": { "name": "Stock tracked items" },
+      "low_stock": { "name": "Low stock items" },
+      "maintenance_overdue": { "name": "Maintenance overdue" },
+      "maintenance_due_today": { "name": "Maintenance due today" },
+      "maintenance_due_week": { "name": "Maintenance due this week" },
+      "next_maintenance": { "name": "Next maintenance" },
+      "warranties_expiring": { "name": "Warranties expiring soon" },
+      "next_warranty_expiry": { "name": "Next warranty expiry" },
+      "location_items": { "name": "{location} items" },
+      "tag_items": { "name": "Tag {tag} items" },
+      "linked_item": { "name": "Homebox item" },
+      "linked_warranty": { "name": "Warranty expires" }
+    },
+    "binary_sensor": {
+      "any_low_stock": { "name": "Low stock" },
+      "maintenance_overdue": { "name": "Maintenance overdue" },
+      "low_stock": { "name": "Low stock" }
+    },
+    "number": {
+      "quantity": { "name": "Quantity" }
+    },
+    "button": {
+      "refresh": { "name": "Refresh" },
+      "use_one": { "name": "Use one" },
+      "add_one": { "name": "Add one" },
+      "restock": { "name": "Restock" }
+    },
+    "todo": {
+      "shopping": { "name": "Shopping list" },
+      "maintenance": { "name": "Maintenance" }
+    },
+    "calendar": {
+      "maintenance": { "name": "Maintenance" },
+      "warranty": { "name": "Warranties" }
+    }
+  },
+  "services": {
+    "search": {
+      "name": "Search inventory",
+      "description": "Search Homebox items by text, tag and/or location. Returns the matches.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "query": { "name": "Query", "description": "Words to search for." },
+        "tag": { "name": "Tag", "description": "Only items with this tag." },
+        "location": { "name": "Location", "description": "Only items in this location (including sub-locations)." },
+        "limit": { "name": "Limit", "description": "Maximum number of results." }
+      }
+    },
+    "get_item": {
+      "name": "Get item",
+      "description": "Return all details of one item.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "item": { "name": "Item", "description": "Item ID, asset ID (000-012) or name." }
+      }
+    },
+    "adjust_quantity": {
+      "name": "Adjust quantity",
+      "description": "Add to or subtract from an item's quantity.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "item": { "name": "Item", "description": "Item ID, asset ID (000-012) or name." },
+        "amount": { "name": "Amount", "description": "Change in quantity; negative to consume." }
+      }
+    },
+    "set_quantity": {
+      "name": "Set quantity",
+      "description": "Set an item's quantity.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "item": { "name": "Item", "description": "Item ID, asset ID (000-012) or name." },
+        "quantity": { "name": "Quantity", "description": "New quantity." }
+      }
+    },
+    "create_item": {
+      "name": "Create item",
+      "description": "Create a new item in Homebox.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "name": { "name": "Name", "description": "Item name." },
+        "location": { "name": "Location", "description": "Location name or ID." },
+        "quantity": { "name": "Quantity", "description": "Initial quantity." },
+        "description": { "name": "Description", "description": "Item description." },
+        "tags": { "name": "Tags", "description": "Tag names; missing tags are created." }
+      }
+    },
+    "move_item": {
+      "name": "Move item",
+      "description": "Move an item to another location.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "item": { "name": "Item", "description": "Item ID, asset ID (000-012) or name." },
+        "location": { "name": "Location", "description": "Location name or ID." }
+      }
+    },
+    "add_maintenance": {
+      "name": "Add maintenance",
+      "description": "Schedule (or log) a maintenance entry for an item.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "item": { "name": "Item", "description": "Item ID, asset ID (000-012) or name." },
+        "name": { "name": "Name", "description": "What needs doing." },
+        "scheduled_date": { "name": "Scheduled date", "description": "When it is due. Defaults to today." },
+        "completed_date": { "name": "Completed date", "description": "Set to log maintenance that was already done." },
+        "description": { "name": "Description", "description": "Notes." },
+        "cost": { "name": "Cost", "description": "Cost of the maintenance." }
+      }
+    },
+    "complete_maintenance": {
+      "name": "Complete maintenance",
+      "description": "Mark a maintenance entry as done.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "maintenance_id": { "name": "Maintenance ID", "description": "ID of the maintenance entry." },
+        "completed_date": { "name": "Completed date", "description": "Defaults to today." },
+        "cost": { "name": "Cost", "description": "Cost of the maintenance." }
+      }
+    },
+    "delete_maintenance": {
+      "name": "Delete maintenance",
+      "description": "Delete a maintenance entry.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "maintenance_id": { "name": "Maintenance ID", "description": "ID of the maintenance entry." }
+      }
+    },
+    "lookup_barcode": {
+      "name": "Look up barcode",
+      "description": "Check whether you own an item with this barcode and look the product up online via Homebox.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "barcode": { "name": "Barcode", "description": "EAN/UPC barcode." }
+      }
+    },
+    "link_device": {
+      "name": "Link device",
+      "description": "Link a Home Assistant device to a Homebox item.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "device_id": { "name": "Device", "description": "Home Assistant device." },
+        "item": { "name": "Item", "description": "Item ID, asset ID (000-012) or name." },
+        "backlink": { "name": "Backlink", "description": "Write a link to the device into the Homebox item." }
+      }
+    },
+    "unlink_device": {
+      "name": "Unlink device",
+      "description": "Remove a device link.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "device_id": { "name": "Device", "description": "Home Assistant device." }
+      }
+    },
+    "sync_areas": {
+      "name": "Sync areas",
+      "description": "Create a Homebox location for every Home Assistant area that doesn't have one.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." },
+        "move_linked_items": { "name": "Move linked items", "description": "Also move items linked to devices into their device's area location." }
+      }
+    },
+    "refresh": {
+      "name": "Refresh",
+      "description": "Fetch the latest data from Homebox now.",
+      "fields": {
+        "config_entry_id": { "name": "Homebox", "description": "Only needed with several Homebox servers." }
+      }
+    }
+  }
+}
