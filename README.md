@@ -1,5 +1,7 @@
 # Homebox Plus for Home Assistant
 
+Author: [MarshyMadness](https://github.com/Marshy-Madness)
+
 A [Homebox](https://github.com/sysadminsmedia/homebox) integration for Home Assistant. Besides inventory totals, it adds stock tracking, a shopping list, NFC/QR "use one" scanning, maintenance and warranty calendars, voice/LLM tools, and device linking.
 
 Built for the Homebox **entities API (v0.26+ / nightly)** and Home Assistant **2026.8+**.
