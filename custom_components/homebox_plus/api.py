@@ -293,7 +293,15 @@ def build_update_payload(current: dict[str, Any]) -> dict[str, Any]:
     payload["fields"] = [
         {
             k: f.get(k)
-            for k in ("id", "name", "type", "textValue", "numberValue", "booleanValue")
+            for k in (
+                "id",
+                "name",
+                "type",
+                "textValue",
+                "numberValue",
+                "booleanValue",
+                "timeValue",
+            )
             if k in f
         }
         for f in current.get("fields") or []

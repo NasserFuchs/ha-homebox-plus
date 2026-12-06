@@ -6,7 +6,11 @@ import logging
 
 from homeassistant.const import CONF_API_KEY, CONF_URL, CONF_VERIFY_SSL, Platform
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.helpers import config_validation as cv, device_registry as dr
+from homeassistant.helpers import (
+    config_validation as cv,
+    device_registry as dr,
+    entity_registry as er,
+)
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
@@ -21,7 +25,12 @@ from .const import (
     EVENT_TAG_CONSUMED,
 )
 from .coordinator import HomeboxConfigEntry, HomeboxCoordinator
-from .entity import hub_device_info, item_device_identifier
+from .entity import (
+    custom_field_platform,
+    custom_field_unique_id,
+    hub_device_info,
+    item_device_identifier,
+)
 from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,6 +41,8 @@ PLATFORMS = [
     Platform.CALENDAR,
     Platform.NUMBER,
     Platform.SENSOR,
+    Platform.SWITCH,
+    Platform.TEXT,
     Platform.TODO,
 ]
 
@@ -64,7 +75,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: HomeboxConfigEntry) -> b
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
-    entry.async_on_unload(coordinator.async_add_listener(_stale_device_cleanup(hass, coordinator)))
+    cleanup = _stale_device_cleanup(hass, coordinator)
+    cleanup()
+    entry.async_on_unload(coordinator.async_add_listener(cleanup))
     if entry.options.get(CONF_NFC_ENABLED, True):
         entry.async_on_unload(
             hass.bus.async_listen(EVENT_TAG_SCANNED, _tag_listener(hass, coordinator))
@@ -89,7 +102,7 @@ async def async_remove_config_entry_device(
 def _stale_device_cleanup(hass: HomeAssistant, coordinator: HomeboxCoordinator):  # type: ignore[no-untyped-def]
     @callback
     def _cleanup() -> None:
-        if not coordinator.last_update_success:
+        if not coordinator.last_update_success or coordinator.data is None:
             return
         dev_reg = dr.async_get(hass)
         entry_id = coordinator.config_entry.entry_id
@@ -99,6 +112,26 @@ def _stale_device_cleanup(hass: HomeAssistant, coordinator: HomeboxCoordinator):
             ours = {i for i in device.identifiers if i[0] == DOMAIN}
             if ours and not ours & keep:
                 dev_reg.async_remove_device(device.id)
+
+        prefix = f"{entry_id}_"
+        keep_fields = {
+            (
+                custom_field_platform(cf.type),
+                custom_field_unique_id(entry_id, item_id, cf.name),
+            )
+            for item_id in coordinator.data.tracked
+            if (item := coordinator.data.items.get(item_id)) is not None
+            for cf in item.custom_fields
+        }
+        ent_reg = er.async_get(hass)
+        for ent in er.async_entries_for_config_entry(ent_reg, entry_id):
+            if (
+                ent.domain in (Platform.NUMBER, Platform.SWITCH, Platform.TEXT)
+                and ent.unique_id.startswith(prefix)
+                and "_field_" in ent.unique_id[len(prefix) :]
+                and (ent.domain, ent.unique_id) not in keep_fields
+            ):
+                ent_reg.async_remove(ent.entity_id)
 
     return _cleanup
 

@@ -20,6 +20,7 @@ from .api import (
     HomeboxClient,
     HomeboxError,
     HomeboxNotFoundError,
+    build_update_payload,
 )
 from .const import (
     CONF_DEFAULT_MIN_QTY,
@@ -48,6 +49,7 @@ from .models import (
     Item,
     Location,
     MaintenanceEntry,
+    custom_field_kind,
     parse_export,
 )
 
@@ -83,6 +85,7 @@ class HomeboxCoordinator(DataUpdateCoordinator[HomeboxData]):
         self._export: dict[str, ExportRow] = {}
         self._export_at: datetime | None = None
         self._location_type_id: str | None = None
+        self._item_locks: dict[str, asyncio.Lock] = {}
 
     # --- options ------------------------------------------------------------
 
@@ -355,7 +358,11 @@ class HomeboxCoordinator(DataUpdateCoordinator[HomeboxData]):
             updated.warranty_expires = before.warranty_expires
             updated.lifetime_warranty = before.lifetime_warranty
             updated.purchase_date = before.purchase_date
+            updated.manufacturer = before.manufacturer
+            updated.model_number = before.model_number
+            updated.serial_number = before.serial_number
             updated.fields = dict(before.fields)
+            updated.custom_fields = list(before.custom_fields)
             if raw.get("fields"):
                 updated.apply_detail(raw)
             self.data.items[item.id] = updated
@@ -380,6 +387,75 @@ class HomeboxCoordinator(DataUpdateCoordinator[HomeboxData]):
     async def async_adjust_quantity(self, item: Item, delta: float) -> Item:
         current = self.data.items.get(item.id, item)
         return await self.async_set_quantity(current, current.quantity + delta)
+
+    async def async_set_custom_field(
+        self, item: Item, field_name: str, field_type: str, value: Any
+    ) -> Item:
+        """Update an existing custom field on a Homebox item via PUT /entities/{id}."""
+        lock = self._item_locks.setdefault(item.id, asyncio.Lock())
+        async with lock:
+            try:
+                current = await self.client.get_item(item.id)
+            except HomeboxError as err:
+                raise HomeAssistantError(f"Could not read {item.name}: {err}") from err
+
+            payload = build_update_payload(current)
+            fields: list[dict[str, Any]] = payload["fields"]
+            target_kind = custom_field_kind(field_type)
+            target = next(
+                (
+                    f
+                    for f in fields
+                    if (f.get("name") or "").strip().casefold() == field_name.casefold()
+                    and custom_field_kind(f.get("type") or "text") == target_kind
+                ),
+                None,
+            )
+            if target is None:
+                raise HomeAssistantError(
+                    f"Custom field '{field_name}' no longer exists on {item.name}"
+                )
+
+            ftype = (target.get("type") or field_type).lower()
+            if ftype in ("number", "integer"):
+                target["numberValue"] = int(round(float(value)))
+            elif ftype == "boolean":
+                target["booleanValue"] = bool(value)
+            elif ftype == "time":
+                target["timeValue"] = str(value)
+            else:
+                target["textValue"] = str(value)
+
+            try:
+                raw = await self.client.update_item(item.id, {"fields": fields}, current=current)
+            except HomeboxError as err:
+                raise HomeAssistantError(
+                    f"Could not update '{field_name}' on {item.name}: {err}"
+                ) from err
+
+            before = self.data.items.get(item.id)
+            if before is not None:
+                source = raw if isinstance(raw, dict) and "id" in raw else current
+                updated = Item.from_summary(source)
+                updated.location_id = before.location_id
+                updated.location_name = before.location_name
+                updated.warranty_expires = before.warranty_expires
+                updated.lifetime_warranty = before.lifetime_warranty
+                updated.purchase_date = before.purchase_date
+                updated.manufacturer = before.manufacturer
+                updated.model_number = before.model_number
+                updated.serial_number = before.serial_number
+                updated.fields = dict(before.fields)
+                updated.custom_fields = list(before.custom_fields)
+                if isinstance(raw, dict) and raw.get("fields") is not None:
+                    updated.apply_detail(raw)
+                else:
+                    updated.apply_fields(fields)
+                self.data.items[item.id] = updated
+                self.async_set_updated_data(self.data)
+                return updated
+            await self.async_request_refresh()
+            return item
 
     async def async_location_type_id(self) -> str:
         if self._location_type_id is None:

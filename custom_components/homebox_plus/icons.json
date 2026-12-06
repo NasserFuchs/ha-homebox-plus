@@ -73,6 +73,22 @@
     "number": {
       "quantity": {
         "default": "mdi:counter"
+      },
+      "custom_field": {
+        "default": "mdi:numeric"
+      }
+    },
+    "text": {
+      "custom_field": {
+        "default": "mdi:form-textbox"
+      }
+    },
+    "switch": {
+      "custom_field": {
+        "default": "mdi:checkbox-blank-outline",
+        "state": {
+          "on": "mdi:checkbox-marked"
+        }
       }
     },
     "button": {

@@ -12,7 +12,7 @@ Built for the Homebox **entities API (v0.26+ / nightly)** and Home Assistant **2
 |---|---|
 | **Setup** | UI config flow. Sign in with an API key, or with email and password once: HA then creates a long-lived API key named "Home Assistant" and does **not** store your password. Supports re-auth, reconfigure and diagnostics. |
 | **Inventory sensors** | Items, locations, tags, total value (in your Homebox currency), items with warranty, and item count per location (includes sub-locations and items inside containers). Optional sensor per tag. |
-| **Stock tracking** | Tag items with `Track Stock`. Each one becomes a device placed in the matching HA area, with a **Quantity** number, a **Low stock** binary sensor, and **Use one / Add one / Restock** buttons. |
+| **Stock tracking** | Tag items with `Track Stock`. Each one becomes a device placed in the matching HA area, with a **Quantity** number, editable entities for all of its **custom fields** (number, text, switch), a **Low stock** binary sensor, and **Use one / Add one / Restock** buttons. |
 | **Shopping list** | A to-do list of everything below its minimum. Ticking an item off restocks it in Homebox. |
 | **Maintenance** | A to-do list and a calendar with two-way sync: add, complete, reschedule and delete Homebox maintenance from HA. Sensors for overdue, due today, due this week and next due. |
 | **Warranties** | A calendar of expiry dates, a "warranties expiring soon" sensor with a configurable window, and a "next expiry" sensor. |

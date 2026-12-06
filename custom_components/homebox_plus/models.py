@@ -41,6 +41,48 @@ class Location:
         return " / ".join([*self.path, self.name])
 
 
+def custom_field_kind(field_type: str) -> str:
+    """Normalize a Homebox custom field type to 'number', 'boolean', or 'text'."""
+    normalized = (field_type or "text").lower()
+    if normalized in ("number", "integer"):
+        return "number"
+    if normalized == "boolean":
+        return "boolean"
+    return "text"
+
+
+@dataclass(slots=True)
+class CustomField:
+    """A typed custom field on a Homebox item (from GET /entities/{id})."""
+
+    id: str
+    name: str
+    type: str  # "text", "number", "boolean", "time"
+    value: Any
+
+    @classmethod
+    def from_api(cls, data: dict[str, Any]) -> CustomField | None:
+        name = (data.get("name") or "").strip()
+        if not name:
+            return None
+        ftype = (data.get("type") or "text").lower()
+        if ftype in ("number", "integer"):
+            ftype = "number"
+            value: Any = data.get("numberValue")
+        elif ftype == "boolean":
+            value = bool(data.get("booleanValue"))
+        elif ftype == "time":
+            value = data.get("timeValue") or ""
+        else:
+            value = data.get("textValue") or ""
+        return cls(
+            id=str(data.get("id") or ""),
+            name=name,
+            type=ftype,
+            value=value,
+        )
+
+
 @dataclass(slots=True)
 class Item:
     id: str
@@ -66,6 +108,7 @@ class Item:
     model_number: str | None = None
     serial_number: str | None = None
     fields: dict[str, Any] = field(default_factory=dict)
+    custom_fields: list[CustomField] = field(default_factory=list)
 
     @classmethod
     def from_summary(cls, data: dict[str, Any]) -> Item:
@@ -87,6 +130,12 @@ class Item:
             updated_at=data.get("updatedAt"),
         )
 
+    def apply_fields(self, raw_fields: list[dict[str, Any]]) -> None:
+        """Replace typed custom fields and the flat name->value map from API field objects."""
+        parsed = [cf for f in raw_fields if (cf := CustomField.from_api(f)) is not None]
+        self.custom_fields = parsed
+        self.fields = {cf.name: cf.value for cf in parsed}
+
     def apply_detail(self, data: dict[str, Any]) -> None:
         """Merge information only available from GET /entities/{id}."""
         self.warranty_expires = parse_date(data.get("warrantyExpires"))
@@ -95,17 +144,9 @@ class Item:
         self.manufacturer = data.get("manufacturer") or None
         self.model_number = data.get("modelNumber") or None
         self.serial_number = data.get("serialNumber") or None
-        for f in data.get("fields") or []:
-            name = f.get("name")
-            if not name:
-                continue
-            ftype = f.get("type")
-            if ftype == "number":
-                self.fields[name] = f.get("numberValue")
-            elif ftype == "boolean":
-                self.fields[name] = f.get("booleanValue")
-            else:
-                self.fields[name] = f.get("textValue")
+        raw_fields = data.get("fields")
+        if raw_fields is not None:
+            self.apply_fields(raw_fields)
 
     def field_number(self, name: str) -> float | None:
         for key, value in self.fields.items():
